@@ -37,7 +37,7 @@ class KobukiSimulator( Node ):
     except rclpy.exceptions.ParameterUninitializedException:
       pass
 
-    self.real_pose_publish_rate = 5.0 # [Hz]
+    self.real_pose_publish_rate = 10.0 # [Hz]
     self.simulate_ground_friction = True
     self.reset = False
 
