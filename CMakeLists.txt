@@ -77,12 +77,12 @@ install(TARGETS lidar_simulator DESTINATION lib/${PROJECT_NAME})
 ament_python_install_package(${PROJECT_NAME})
 
 # Install Python executables
-install(PROGRAMS scripts/kinect_simulator.py
-                 scripts/kobuki_simulator.py
-                 scripts/lidar_simulator.py
-                 scripts/rangefinder.py
-                 scripts/utils.py
-                 scripts/world_state_gui.py
+install(PROGRAMS nodes/kinect_simulator.py
+                 nodes/kobuki_simulator.py
+                 nodes/lidar_simulator.py
+                 nodes/rangefinder.py
+                 nodes/utils.py
+                 nodes/world_state_gui.py
         DESTINATION lib/${PROJECT_NAME})
 
 # Install launch files
