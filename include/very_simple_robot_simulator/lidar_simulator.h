@@ -4,7 +4,7 @@
 #include "vsrs_utils.h"
 
 #include <rclcpp/rclcpp.hpp>
-#include <image_transport/image_transport.h>
+#include <image_transport/image_transport.hpp>
 #include <geometry_msgs/msg/pose.hpp>
 #include <nav_msgs/msg/occupancy_grid.hpp>
 #include <sensor_msgs/msg/laser_scan.hpp>
@@ -58,8 +58,6 @@ private:
   std::vector<double> m_horizontal_beam_angles;
 
   rclcpp::Node::SharedPtr m_node_handle;
-
-  image_transport::ImageTransport m_image_transport;
 
   rclcpp::Subscription<geometry_msgs::msg::Pose>::SharedPtr m_real_pose_sub;
 

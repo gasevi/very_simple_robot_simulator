@@ -22,7 +22,6 @@ LidarSimulator::LidarSimulator( string node_name, bool publish_2d_map )
   m_global_map( 296, 506, CV_8UC1, Scalar( 255 ) ),
   m_lidar_fov( M_PI ),
   m_lidar_n_h_scans( 181 ),
-  m_image_transport( m_node_handle ),
   m_publish_2d_map( publish_2d_map )
 {
   this->declare_parameter( "effective_hfov", rclcpp::PARAMETER_DOUBLE );
@@ -48,12 +47,12 @@ LidarSimulator::LidarSimulator( string node_name, bool publish_2d_map )
                                                                          std::bind(&LidarSimulator::new_pose, this, _1) );
   m_scan_pub = this->create_publisher<sensor_msgs::msg::LaserScan>( "/scan", 10 );
 
-/*
+
   if( m_publish_2d_map )
   {
-    m_lidar_2dmap_pub = m_image_transport.advertise( "camera/depth/lidar_in_map", 1 );
+    m_lidar_2dmap_pub = image_transport::create_publisher( this, "camera/depth/lidar_in_map" );
   }
-*/
+
 }
 
 void
