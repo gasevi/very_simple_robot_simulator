@@ -1,6 +1,6 @@
 # <span style="color:#00f; font-size: 4em;"> A Very Simple Robot Simulator </span>
 
-A very simple robot simulator that uses cmd_vel_mux nodelet and implements a Kinect like simulator
+A very simple 2D robotic navigation simulator, which implements a differential robot with lidar and depth sensor, and has communication interfaces in ROS2.
 
 <p align="center">
   <img src="images/very_simple_robot_nav_interface.png" width=500 >
@@ -11,11 +11,9 @@ A very simple robot simulator that uses cmd_vel_mux nodelet and implements a Kin
 ```sh
 source /opt/ros/humble/setup.bash
 cd <workspace_path>/src
-git clone https://github.com/kobuki-base/cmd_vel_mux
-git clone --branch humble https://github.com/gasevi/very_simple_robot_simulator.git
+git clone https://github.com/gasevi/very_simple_robot_simulator.git
 cd ..
 sudo apt update
-rosdep install --from-paths src --ignore-src --rosdistro $ROS_DISTRO -y
 sudo apt install -y ros-humble-image-transport ros-humble-tf-transformations ros-humble-cv-bridge libcv-bridge-dev python3-pil.imagetk python3-opencv
 colcon build --symlink-install
 ```

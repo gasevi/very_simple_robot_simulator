@@ -18,6 +18,7 @@ class KobukiSimulator( Node ):
     self.declare_parameter( 'initial_x', rclpy.Parameter.Type.DOUBLE )
     self.declare_parameter( 'initial_y', rclpy.Parameter.Type.DOUBLE )
     self.declare_parameter( 'initial_yaw', rclpy.Parameter.Type.DOUBLE )
+    self.declare_parameter( 'cmd_vel_min_period', 0.6 )
 
     self.initial_x = initial_x
     try:
@@ -37,9 +38,12 @@ class KobukiSimulator( Node ):
     except rclpy.exceptions.ParameterUninitializedException:
       pass
 
+    self.cmd_vel_min_period = self.get_parameter( 'cmd_vel_min_period' ).value
+
     self.real_pose_publish_rate = 10.0 # [Hz]
     self.simulate_ground_friction = True
     self.reset = False
+    self.cmd_vel_timer = None
 
     # Odometry pose covariace
     self.cov_x = 1e-05
@@ -190,6 +194,10 @@ class KobukiSimulator( Node ):
       self.get_logger().info( 'Shutting down kobuki_simulator' )
       pass
 
+  def velocity_state( self, state ):
+    if state.data == 'idle':
+      self.stop_movement()
+
   def move( self, twist ):
     if np.isnan( twist.linear.x ) or np.isnan( twist.angular.z ):
       self.get_logger().warn( 'Invalid speed command received: lin.x: %s, ang.z: %s' % (str(twist.linear.x), str(twist.angular.z)) )
@@ -200,11 +208,19 @@ class KobukiSimulator( Node ):
     twist.angular.x = 0.0
     twist.angular.y = 0.0
     self.current_speed = twist
+    if self.cmd_vel_timer is not None:
+      self.cmd_vel_timer.cancel()
+    self.cmd_vel_timer = self.create_timer( self.cmd_vel_min_period, self.cmd_vel_timeout_cb )
 
-  def velocity_state( self, state ):
-    if state.data == 'idle':
-      self.current_speed = Twist( linear = Vector3( x = 0.0, y = 0.0, z = 0.0 ),
-                                  angular = Vector3( x = 0.0, y = 0.0, z = 0.0 ) )
+  def stop_movement( self ):
+    self.current_speed = Twist( linear = Vector3( x = 0.0, y = 0.0, z = 0.0 ),
+                                angular = Vector3( x = 0.0, y = 0.0, z = 0.0 ) )
+
+  def cmd_vel_timeout_cb( self ):
+    self.get_logger().debug( 'Command velocity timeout. Stopping robot.' )
+    self.stop_movement()
+    self.cmd_vel_timer.cancel()
+    self.cmd_vel_timer = None
 
   def get_current_speed( self ):
     return self.current_speed.linear.x, self.current_speed.linear.y, self.current_speed.angular.z
@@ -213,8 +229,7 @@ class KobukiSimulator( Node ):
     # stop turtlebot
     self.get_logger().info( 'Stopping Kobuki Simulator' )
     # a default Twist has linear.x of 0 and angular.z of 0.  So it'll stop TurtleBot
-    self.current_speed = Twist( linear = Vector3( x = 0.0, y = 0.0, z = 0.0 ),
-                                angular = Vector3( x = 0.0, y = 0.0, z = 0.0 ) )
+    self.stop_movement()
     # sleep just makes sure TurtleBot receives the stop command prior to shutting down the script
     rospy.sleep( 1 )
 
