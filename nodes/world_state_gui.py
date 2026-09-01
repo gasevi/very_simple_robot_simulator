@@ -536,13 +536,23 @@ class WorldStateGUI( Node, Frame ):
     self.send_initial_pose( [float('inf'), float('inf'), 0.0], True )
 
   def mainloop( self ):
+    self.signal_setup()
     self.root.mainloop()
 
+  def signal_setup( self ):
+    signal.signal( signal.SIGINT, world_state_gui.sigint_handler )
+    signal.signal( signal.SIGTERM, world_state_gui.sigint_handler )
+    self.root.after( 100, self.check_signals )
+
+  def check_signals( self ):
+    # This forces Python to check for signals like SIGINT
+    self.root.after( 100, self.check_signals )
+
   def sigint_handler( self, signum, frame ):
+    self.get_logger().info( 'Signal [%d] received' % (signum) )
     self.get_logger().info( 'world_state_gui is shutting down' )
     self.root.quit()
     self.root.update()
-    rclpy.shutdown()
 
   def on_exit( self ):
     self.quit()
@@ -551,9 +561,6 @@ class WorldStateGUI( Node, Frame ):
 if __name__ == '__main__':
   rclpy.init()
   world_state_gui = WorldStateGUI()
-
-  signal.signal( signal.SIGINT, world_state_gui.sigint_handler )
-  signal.signal( signal.SIGTERM, world_state_gui.sigint_handler )
 
   thread = threading.Thread( target = rclpy.spin, args = (world_state_gui, ), daemon = True )
   thread.start()
