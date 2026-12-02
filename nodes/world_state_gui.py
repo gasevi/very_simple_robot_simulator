@@ -281,13 +281,9 @@ class WorldStateGUI( Node, Frame ):
     self.cstate = 'idle_mode'
 
     latching_qos = QoSProfile( depth = 1, durability = DurabilityPolicy.TRANSIENT_LOCAL )
-    #self.pub_map_metadata = rospy.Publisher( 'map_metadata', MapMetaData, queue_size = 1, latch = True )
     self.pub_map_metadata = self.create_publisher( MapMetaData, '/world_map_metadata', qos_profile = latching_qos )
-    #self.pub_map = rospy.Publisher( 'map', OccupancyGrid, queue_size = 1, latch = True )
     self.pub_map = self.create_publisher( OccupancyGrid, '/world_map', qos_profile = latching_qos )
-    #self.pub_initial_pose = rospy.Publisher( 'initial_pose', Pose, queue_size = 1 )
     self.pub_initial_pose = self.create_publisher( Pose, '/initial_pose', 10 )
-    #rospy.Subscriber( 'real_pose', Pose, self.update_robot_pose )
     self.create_subscription( Pose, '/real_pose', self.update_robot_pose, 1 )
 
     try:
