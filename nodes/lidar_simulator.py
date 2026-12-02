@@ -74,7 +74,7 @@ class LidarSimulator( Node ):
     laserScan = LaserScan()
     laserScan.header.seq = self.seq
     laserScan.header.stamp = rospy.Time.now()
-    laserScan.header.frame_id = "base_link"
+    laserScan.header.frame_id = "laser"
     laserScan.angle_min = -self.lidar_fov/2.0
     laserScan.angle_max = self.lidar_fov/2.0
     laserScan.angle_increment = 1.0*np.pi/180.0

@@ -291,7 +291,7 @@ LidarSimulator::send_laser_scan( const vector<float>& scans )
 {
   sensor_msgs::msg::LaserScan laserScan;
   laserScan.header.stamp = rclcpp::Clock().now();
-  laserScan.header.frame_id = "base_link";
+  laserScan.header.frame_id = "laser";
   laserScan.angle_min = -m_lidar_fov/2.0;
   laserScan.angle_max = m_lidar_fov/2.0;
   laserScan.angle_increment = 1.0*M_PI/180.0;
